@@ -8,7 +8,7 @@ own**, reports them to the OpenEOS platform, and prints the jobs (receipts,
 kitchen tickets, labels) the platform sends it. Which printer is used for
 what is configured in the OpenEOS web app, not on the PC.
 
-- Pairing with a 6-digit code - no tokens to copy; no arguments needed for
+- Pairing with an 8-digit code - no tokens to copy; no arguments needed for
   the hosted service (`https://api.openeos.de/api` is the default)
 - Discovery: USB (pyusb), Windows print spooler, mDNS/Bonjour, optional
   port-9100 scan of the local network
@@ -165,7 +165,7 @@ reconnects right away and prints what is waiting.
 ## Pairing
 
 1. Start the agent. It registers itself (`POST /devices/init`) and prints a
-   banner with the **6-digit pairing code** - in the console, in `agent.log`
+   banner with the **8-digit pairing code** - in the console, in `agent.log`
    and on `http://localhost:8080`.
 2. In the OpenEOS web app open **Drucker** > **Drucker-Agent verbinden** and
    enter the code.
