@@ -1,9 +1,12 @@
 {# Zeichen pro Zeile: `columns` des Druckers, sonst 42 (80 mm) bzw. 32 (58 mm).
    Keine Zeile darf breiter sein, BIG zaehlt doppelt. #}
 {% set cols = columns|default(42 if paper_width|default(80) == 80 else 32, true)|int %}
+{% set currency = currency if currency is defined and currency is mapping else {'ascii':'EUR','short':'EUR','format':{'decimalSeparator':',','groupSeparator':'.','symbolFirst':False}} %}
 {% set sep = "=" * cols %}
 {% set line = "-" * cols %}
 {% macro row(label, value) %}{{ label }}{{ value|rjust(cols - label|length) }}{% endmacro %}
+{# Steuerwort der Steuerzeilen: in der Schweiz „MWST“ (tax_label), sonst „MwSt“. #}
+{% set tax_word = tax_label|default("MwSt", true) %}
 {% if is_test %}
 <<CENTER>><<BOLD>><<BIG>>** TESTMODUS **<</BIG>><</BOLD>><</CENTER>>
 
@@ -17,6 +20,10 @@
 {% endif %}
 {% if organization.phone is defined and organization.phone %}
 <<CENTER>>{{ ("Tel: " ~ organization.phone)|wordwrap(cols, true, "\n") }}<</CENTER>>
+{% endif %}
+{# MWST-Nummer eingetragener Schweizer Organisationen (Art. 26 MWSTG). #}
+{% if organization.vat_number is defined and organization.vat_number %}
+<<CENTER>>{{ organization.vat_number|wordwrap(cols, true, "\n") }}<</CENTER>>
 {% endif %}
 <<CENTER>>{{ sep }}<</CENTER>>
 {% if event_name is defined %}
@@ -36,7 +43,7 @@ Datum: {{ created_at|strftime("%d.%m.%Y %H:%M") }}
    in Folgezeilen um statt den Betrag zu verschieben. #}
 {% for item in items|default([]) %}
 {% set qty = "%-3s"|format(item.quantity ~ "x") %}
-{% set amount = item.total|currency %}
+{% set amount = item.total|currency(currency.ascii) %}
 {% set name_width = cols - qty|length - amount|length - 2 %}
 {% set name_lines = (item.name|wordwrap(name_width, true, "\n")).split("\n") %}
 {{ qty }} {{ name_lines[0].ljust(name_width) }} {{ amount }}
@@ -49,57 +56,85 @@ Datum: {{ created_at|strftime("%d.%m.%Y %H:%M") }}
 {% endfor %}
 {{ sep }}
 {% if subtotal is defined %}
-{{ row("Zwischensumme:", subtotal|currency) }}
+{{ row("Zwischensumme:", subtotal|currency(currency.ascii)) }}
 {% endif %}
 {% if discount_amount is defined and discount_amount and discount_amount|float > 0 %}
-{{ row("Rabatt:", (0 - discount_amount|float)|currency) }}
+{{ row("Rabatt:", (0 - discount_amount|float)|currency(currency.ascii)) }}
 {% endif %}
 {# Pfand gehoert zum Entgelt und steckt in GESAMT und in der MwSt. #}
 {% if pfand_total is defined and pfand_total and pfand_total|float > 0 %}
-{{ row("Pfand:", pfand_total|float|currency) }}
+{{ row("Pfand:", pfand_total|float|currency(currency.ascii)) }}
 {% endif %}
 {# Servicegebuehr (Shop): eigene Leistung mit eigenem Satz, steckt in GESAMT. #}
 {% if service_fee is defined and service_fee and service_fee|float > 0 %}
-{{ row("Servicegebuehr:", service_fee|float|currency) }}
+{{ row("Servicegebuehr:", service_fee|float|currency(currency.ascii)) }}
 {% endif %}
-{# Trinkgeld steckt in GESAMT; seinen MwSt-Anteil enthalten die `tax_lines`
-   der API bereits. #}
+{# Trinkgeld steckt in GESAMT; an den Verein ist es Entgelt und in der MwSt. #}
 {% if tip_amount is defined and tip_amount and tip_amount|float > 0 %}
-{{ row("Trinkgeld:", tip_amount|float|currency) }}
+{{ row("Trinkgeld:", tip_amount|float|currency(currency.ascii)) }}
 {% endif %}
 {# Preise sind brutto: ausgewiesen wird die enthaltene MwSt, je Satz eine
-   Zeile. Bei gemischten Saetzen schickt die API keinen `tax_rate` — die alte
-   Einzelzeile haette dann pauschal "19%" neben die Gesamtsumme geschrieben. #}
-{# Kleinunternehmer (§ 19 UStG) weisen keine MwSt aus: statt der MwSt-Zeilen
-   der Hinweis auf die Steuerbefreiung. "§" fehlt in der Standard-Codepage
-   CP437 der Drucker; python-escpos muesste dafuer auf eine Codepage
-   umschalten, die viele Drucker anders belegen. Deshalb "Par.". #}
+   Zeile. Gedruckt wird nur ein Satz, den die API schickt — kein fester
+   Rueckfall (in der Schweiz gibt es 19 % nicht, und eine ausgenommene
+   Leistung darf gar keinen Satz zeigen). #}
+{% if tax_lines is defined and tax_lines %}
+{% for tl in tax_lines %}
+{% if tax_word == "MWST" and tl.gross is defined %}
+{% set tl_label = "enth. MWST " ~ (tl.rate|int if tl.rate == tl.rate|int else tl.rate) ~ "% auf " ~ tl.gross|currency(currency.ascii) ~ ":" %}
+{% set tl_tax = tl.tax|currency(currency.ascii) %}
+{% if tl_label|length + tl_tax|length + 1 <= cols %}
+{{ row(tl_label, tl_tax) }}
+{% else %}
+{{ tl_label|wordwrap(cols, true, "\n") }}
+{{ tl_tax|rjust(cols) }}
+{% endif %}
+{% else %}
+{{ row("enth. " ~ tax_word ~ " " ~ (tl.rate|int if tl.rate == tl.rate|int else tl.rate) ~ "%:", tl.tax|currency(currency.ascii)) }}
+{% endif %}
+{% endfor %}
+{% elif tax_amount is defined and tax_rate is defined %}
+{{ row("enth. " ~ tax_word ~ " " ~ tax_rate ~ "%:", tax_amount|currency(currency.ascii)) }}
+{% endif %}
 {% if vat_exempt_notice is defined and vat_exempt_notice %}
 {{ vat_exempt_notice|replace("§", "Par.")|wordwrap(cols, true, "\n") }}
-{% elif tax_lines is defined and tax_lines %}
-{% for tl in tax_lines %}
-{{ row("enth. MwSt " ~ (tl.rate|int if tl.rate == tl.rate|int else tl.rate) ~ "%:", tl.tax|currency) }}
-{% endfor %}
-{% elif tax_amount is defined %}
-{{ row("enth. MwSt " ~ tax_rate|default("19") ~ "%:", tax_amount|currency) }}
 {% endif %}
-<<BOLD>>{{ row("GESAMT:", total|default(0)|currency) }}<</BOLD>>
+{% if rounding_amount is defined and rounding_amount|float != 0 %}
+{{ row("Rundung:", rounding_amount|float|currency(currency.ascii)) }}
+{% endif %}
+<<BOLD>>{{ row("GESAMT:", total|default(0)|currency(currency.ascii)) }}<</BOLD>>
 {{ line }}
+{# Wertmarken (Mehrzweck-/Einzweckgutschein): mit Marken bezahlter Teil,
+   Wechselgeld in Marken gibt es nicht. #}
+{% if tokens is defined and tokens %}
+Bezahlt mit Wertmarken:
+{% for t in tokens %}
+{% set qty = "%-3s"|format(t.count_label|default(t.count) ~ "x") %}
+{% set amount = t.amount|currency(currency.ascii) %}
+{% set name_width = cols - qty|length - amount|length - 2 %}
+{% set name_lines = ((t.name ~ " je " ~ t.unit_value|default(0)|currency(currency.ascii))|wordwrap(name_width, true, "\n")).split("\n") %}
+{{ qty }} {{ name_lines[0].ljust(name_width) }} {{ amount }}
+{% for rest in name_lines[1:] %}
+{{ " " * (qty|length + 1) }}{{ rest }}
+{% endfor %}
+{% endfor %}
+{% if token_note is defined and token_note %}
+{{ token_note|replace("§", "Par.")|wordwrap(cols, true, "\n") }}
+{% endif %}
+{% endif %}
 {% if payment_method is defined %}
 {{ ("Zahlungsart: " ~ payment_label|default(payment_method))|wordwrap(cols, true, "\n") }}
 {% if paid_amount is defined %}
-Bezahlt: {{ paid_amount|currency }}
+Bezahlt: {{ paid_amount|currency(currency.ascii) }}
 {% endif %}
 {% if change is defined and change > 0 %}
-Rueckgeld: {{ change|currency }}
+Rueckgeld: {{ change|currency(currency.ascii) }}
 {% endif %}
 {% endif %}
 {# TSE-Angaben nach AEAO zu § 146a Nr. 2.2 und DSFinV-K Anhang I (Vertrag:
    tse-swissbit-plan.md §8.6): Kassen-ID (Client-ID), Beleg-Nr.,
    TSE-Seriennummer und Signatur ungekuerzt (umbrochen), Transaktionsnummer,
    Signaturzaehler, Start/Ende in UTC wie von der TSE geliefert, QR-Code
-   (V0). Ohne Signatur nur der Ausfallvermerk (beim Nachdruck mit der
-   nachgeholten Signatur), bei Trainingsbuchungen der
+   (V0). Ohne Signatur nur der Ausfallvermerk, bei Trainingsbuchungen der
    Trainingsvermerk. Eigenstaendig (braucht weder `cols` noch `line`), damit
    die API den Block auch an eigene Vorlagen haengen kann. #}
 {% if tse is defined and tse %}
@@ -119,11 +154,8 @@ Rueckgeld: {{ change|currency }}
 TSE-Seriennummer:
 {{ tse.serial_number|wordwrap(tse_cols, true, "\n") }}
 {% endif %}
-{# Nachdruck eines Ausfallbelegs: die spaeter nachgeholte Signatur steht
-   nur als Text auf dem Beleg, nie als QR-Code (der Beleg selbst blieb
-   unsigniert). #}
 {% if tse.late_signature is defined and tse.late_signature %}
-Signatur nach Belegausgabe:
+{{ ("Signatur nach Belegausgabe:")|wordwrap(tse_cols, true, "\n") }}
 {{ ("TSE-Transaktion: " ~ tse.late_signature.transaction_number)|wordwrap(tse_cols, true, "\n") }}
 {{ ("Signaturzaehler: " ~ tse.late_signature.signature_counter)|wordwrap(tse_cols, true, "\n") }}
 {{ ("Ende:  " ~ tse.late_signature.finish_time)|wordwrap(tse_cols, true, "\n") }}
@@ -140,8 +172,6 @@ TSE-Seriennummer:
 {{ tse.serial_number|wordwrap(tse_cols, true, "\n") }}
 {{ ("TSE-Transaktion: " ~ tse.transaction_number)|wordwrap(tse_cols, true, "\n") }}
 {{ ("Signaturzaehler: " ~ tse.signature_counter)|wordwrap(tse_cols, true, "\n") }}
-{# Bestellbeginn (DSFinV-K Tz. 2.7.3): Beginn des Vorgangs, wenn er vor
-   dem Start der Kassenbeleg-Transaktion liegt. #}
 {% if tse.order_start_time is defined and tse.order_start_time %}
 {{ ("Bestellbeginn: " ~ tse.order_start_time)|wordwrap(tse_cols, true, "\n") }}
 {% endif %}

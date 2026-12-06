@@ -648,12 +648,12 @@ class TestFiscalNotes:
     @pytest.mark.parametrize("name", ["receipt", "refund_receipt"])
     @pytest.mark.parametrize("cols, paper", [(32, 58), (42, 80)])
     def test_vat_exempt_notice_replaces_vat_lines(self, sample_print_job, name, cols, paper):
+        # Like the API (receipt-tax.util.ts), an exempt job carries the notice and no tax keys:
+        # the template no longer suppresses tax lines itself, it prints what it is sent.
         payload = {
             **sample_print_job["payload"],
             "paper_width": paper,
             "vat_exempt_notice": VAT_EXEMPT_NOTICE,
-            "tax_lines": [{"rate": 19, "tax": 1.68}],
-            "tax_amount": 1.68,
         }
         result = TemplateEngine().render(name, payload)
         # "§" fehlt in CP437, auf Papier steht "Par.".

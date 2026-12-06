@@ -1,0 +1,35 @@
+{
+  "organization": {
+    "name": "Turnverein Seehof Festwirtschaft",
+    "address": "Dorfstrasse 8, 8000 Zuerich",
+    "phone": "044 555 66 77",
+    "vat_number": "CHE-123.456.789 MWST"
+  },
+  "refund_number": "ST-2026-0007",
+  "refund_kind": "cancellation",
+  "created_at": "2026-06-15T17:10:00",
+  "order_number": "20260615-0042",
+  "daily_number": 42,
+  "original_created_at": "2026-06-15T14:30:00",
+  "table_number": "7",
+  "items": [
+    {"quantity": 1, "name": "Festzeltgarnitur Miete inkl. Aufbau und Abbau durch den Verein", "total": 10234.5},
+    {"quantity": 2, "name": "Bratwurst mit Brot", "total": 11.0}
+  ],
+  "pfand_amount": -4.0,
+  "tip_amount": -1.5,
+  "total": -10251.0,
+  "tax_lines": [
+    {"rate": 8.1, "net": -9471.78, "tax": -767.22, "gross": -10239.0},
+    {"rate": 2.6, "net": -11.7, "tax": -0.3, "gross": -12.0}
+  ],
+  "tax_label": "MWST",
+  "payment_method": "cash",
+  "payment_label": "Bar",
+  "refund_status": "manual",
+  "provider_reference": "TX-998877",
+  "reason": "Falsch bestellt, Gast hat die Garnitur nicht abgeholt",
+  "actor_name": "Max Muster",
+  "device_name": "Kasse 1",
+  "currency": {"code": "CHF", "minorUnits": 2, "symbol": "CHF", "short": "Fr.", "ascii": "CHF", "roundingStep": 0.05, "format": {"decimalSeparator": ".", "groupSeparator": "'", "symbolFirst": true}}
+}
