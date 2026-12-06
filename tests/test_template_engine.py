@@ -72,6 +72,32 @@ class TestCurrencyFilter:
         assert self._render("{{ 1234.5|currency }}", {"currency": partial}) == "1.234,50 EUR"
         assert self._render("{{ 1234.5|currency }}", {"currency": {}}) == "1.234,50 EUR"
 
+    def test_empty_group_separator_means_no_grouping(self):
+        desc = {"ascii": "CHF", "format": {"decimalSeparator": ".", "groupSeparator": "", "symbolFirst": True}}
+        assert self._render("{{ 1234567.5|currency }}", {"currency": desc}) == "CHF 1234567.50"
+
+    @pytest.mark.parametrize("bad", [True, -1, "2", 5, 2.0, None])
+    def test_malformed_minor_units_use_decimals_argument(self, bad):
+        desc = {**_CHF, "minorUnits": bad}
+        assert self._render("{{ 1.5|currency }}", {"currency": desc}) == "CHF 1.50"
+
+    def test_non_str_separator_uses_default(self):
+        desc = {"ascii": "CHF", "format": {"decimalSeparator": 5, "groupSeparator": None}}
+        assert self._render("{{ 1234.5|currency }}", {"currency": desc}) == "1.234,50 CHF"
+
+    def test_non_bool_symbol_first_is_false(self):
+        desc = {"ascii": "CHF", "format": {"symbolFirst": "false"}}
+        assert self._render("{{ 1.5|currency }}", {"currency": desc}) == "1,50 CHF"
+
+    def test_missing_ascii_falls_back_to_code(self):
+        assert self._render("{{ 1.5|currency }}", {"currency": {"code": "CHF"}}) == "1,50 CHF"
+        assert self._render("{{ 1.5|currency }}", {"currency": {"code": "CHF", "ascii": ""}}) == "1,50 CHF"
+        assert self._render("{{ 1.5|currency }}", {"currency": {"code": "CHF", "ascii": 7}}) == "1,50 CHF"
+
+    def test_missing_ascii_and_code_falls_back_to_symbol_then_eur(self):
+        assert self._render('{{ 1.5|currency("XYZ") }}', {"currency": {"code": ""}}) == "1,50 XYZ"
+        assert self._render("{{ 1.5|currency }}", {"currency": {"code": 3}}) == "1,50 EUR"
+
     def test_non_numeric_value(self):
         assert self._render("{{ 'abc'|currency }}") == "abc"
 
@@ -647,7 +673,7 @@ class TestFiscalNotes:
 
     @pytest.mark.parametrize("name", ["receipt", "refund_receipt"])
     @pytest.mark.parametrize("cols, paper", [(32, 58), (42, 80)])
-    def test_vat_exempt_notice_replaces_vat_lines(self, sample_print_job, name, cols, paper):
+    def test_vat_exempt_notice_printed_above_total(self, sample_print_job, name, cols, paper):
         # Like the API (receipt-tax.util.ts), an exempt job carries the notice and no tax keys:
         # the template no longer suppresses tax lines itself, it prints what it is sent.
         payload = {
@@ -659,7 +685,6 @@ class TestFiscalNotes:
         # "§" fehlt in CP437, auf Papier steht "Par.".
         assert "§" not in result
         assert "Steuerfrei nach Par. 19 Abs. 1 UStG (Kleinunternehmer)" in " ".join(printed_lines(result))
-        assert "MwSt" not in result
         assert all(width <= cols for width, _ in printed_widths(result))
         lines = printed_lines(result)
         notice = next(i for i, line in enumerate(lines) if line.startswith("Steuerfrei"))

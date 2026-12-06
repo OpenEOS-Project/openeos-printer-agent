@@ -1,4 +1,7 @@
-"""Locale-aware money formatting for receipt templates (ASCII output only)."""
+"""Descriptor-driven money formatting for receipt templates.
+
+Separators and symbol position are passed in; output is ASCII only.
+"""
 
 from typing import Union
 
@@ -24,7 +27,8 @@ def format_money(
     except (ValueError, TypeError):
         return str(value)
     formatted = f"{abs(num):,.{decimals}f}"
-    is_zero = formatted.replace("0", "").strip(",.") == ""
+    # Zero after rounding: only zeros and separators are left (e.g. "0.00").
+    is_zero = not formatted.strip("0,.")
     formatted = formatted.replace(",", "\0").replace(".", decimal_sep).replace("\0", group_sep)
     if num < 0 and not is_zero:
         formatted = "-" + formatted

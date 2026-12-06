@@ -114,11 +114,12 @@ def test_split_tokens_block_is_strict() -> None:
         split_tokens_block("GESAMT: 1,00 EUR\nZahlungsart: Bar")
 
 
-CH_FIXTURES = ("receipt_ch_registered", "receipt_ch_unregistered", "refund_ch")
+CH_FIXTURES = ("receipt_ch_registered", "receipt_ch_unregistered", "refund_ch", "order_ticket_ch")
 _CH_TEMPLATES = {
     "receipt_ch_registered": "receipt",
     "receipt_ch_unregistered": "receipt",
     "refund_ch": "refund_receipt",
+    "order_ticket_ch": "order_ticket",
 }
 
 
@@ -176,8 +177,22 @@ def test_ch_refund(columns: int) -> None:
     joined = " ".join(" ".join(lines).split())
     assert "enth. MWST 8.1% auf CHF -10'239.00: CHF -767.22" in joined
     assert "enth. MWST 2.6% auf CHF -12.00: CHF -0.30" in joined
+    # The API sends refund item totals negative: the item rows carry the sign.
+    assert any(line.endswith("CHF -10'234.50") for line in lines)
+    assert any(line.endswith("CHF -11.00") for line in lines)
     assert "EUR" not in rendered
     assert "MwSt" not in rendered
+
+
+@pytest.mark.parametrize("columns", WIDTHS)
+def test_ch_order_ticket(columns: int) -> None:
+    rendered = render_ch("order_ticket_ch", columns)
+    lines = plain_lines(rendered)
+    total = next(i for i, line in enumerate(lines) if line.startswith("GESAMT:"))
+    assert lines[total] == "GESAMT:" + "CHF 12'362.58".rjust(columns - 7)
+    assert lines[total - 1] == "Rundung:" + "CHF -0.02".rjust(columns - 8)
+    assert any(line.endswith("CHF 12'345.60") for line in lines)
+    assert "EUR" not in rendered
 
 
 @pytest.mark.parametrize("columns", WIDTHS)

@@ -54,6 +54,11 @@ def _filter_currency(ctx: Context, value: Any, symbol: Optional[str] = None, dec
     ASCII code, separators and symbol position, never the Unicode symbol: the
     printers use CP437). A positional ``symbol`` is the fallback for old API
     versions that send no descriptor; a descriptor, when present, wins.
+
+    Only template-level names are visible to the filter (job data and top-level
+    ``{% set %}``); a ``currency`` set inside for/with/macro parameters is not
+    seen. A malformed descriptor never raises: bad fields fall back to the
+    German defaults.
     """
     descriptor = ctx.get("currency")
     if not isinstance(descriptor, Mapping):
@@ -62,13 +67,23 @@ def _filter_currency(ctx: Context, value: Any, symbol: Optional[str] = None, dec
     if not isinstance(fmt, Mapping):
         fmt = {}
     minor_units = descriptor.get("minorUnits")
+    decimal_sep = fmt.get("decimalSeparator")
+    group_sep = fmt.get("groupSeparator")
+    ascii_code = descriptor.get("ascii")
+    code = descriptor.get("code")
     return format_money(
         value,
-        symbol=descriptor.get("ascii") or symbol or "EUR",
-        decimal_sep=fmt.get("decimalSeparator") or ",",
-        group_sep=fmt.get("groupSeparator") or ".",
-        symbol_first=bool(fmt.get("symbolFirst", False)),
-        decimals=minor_units if isinstance(minor_units, int) else decimals,
+        symbol=(
+            ascii_code
+            if isinstance(ascii_code, str) and ascii_code
+            else code
+            if isinstance(code, str) and code
+            else symbol or "EUR"
+        ),
+        decimal_sep=decimal_sep if isinstance(decimal_sep, str) else ",",
+        group_sep=group_sep if isinstance(group_sep, str) else ".",
+        symbol_first=fmt.get("symbolFirst") is True,
+        decimals=minor_units if type(minor_units) is int and 0 <= minor_units <= 4 else decimals,
     )
 
 

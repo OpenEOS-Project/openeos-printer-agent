@@ -339,7 +339,7 @@ ruff check . && ruff format --check . && mypy src
 pip install -r requirements-build.txt && pyinstaller openeos-printer-agent.spec   # dist/openeos-printer-agent
 ```
 
-`tests/golden/` pins the German template output; re-run `tests/golden/capture.py` only on unchanged templates (it overwrites the goldens).
+`tests/golden/` pins the German template output; re-run `tests/golden/capture.py` only once the German output is verified correct (it overwrites the goldens).
 
 Releases: push a tag `v*` - the workflow builds the three binaries, adds
 `SHA256SUMS` and attaches them to a GitHub release. The version lives in
