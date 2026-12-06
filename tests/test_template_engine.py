@@ -2,7 +2,8 @@ import re
 
 import pytest
 
-from src.template_engine import TemplateEngine, _filter_currency, _filter_strftime
+from src.money_format import format_money
+from src.template_engine import TemplateEngine, _filter_strftime
 
 
 class TestFilters:
@@ -18,14 +19,70 @@ class TestFilters:
         assert _filter_strftime("not-a-date") == "not-a-date"
 
     def test_currency_basic(self):
-        assert _filter_currency(10.5) == "10,50 EUR"
+        assert format_money(10.5) == "10,50 EUR"
 
     def test_currency_thousands(self):
-        result = _filter_currency(1234.56)
+        result = format_money(1234.56)
         assert "1.234,56" in result
 
     def test_currency_zero(self):
-        assert _filter_currency(0) == "0,00 EUR"
+        assert format_money(0) == "0,00 EUR"
+
+
+_CHF = {
+    "code": "CHF",
+    "minorUnits": 2,
+    "symbol": "CHF",
+    "short": "Fr.",
+    "ascii": "CHF",
+    "roundingStep": 0.05,
+    "format": {"decimalSeparator": ".", "groupSeparator": "'", "symbolFirst": True},
+}
+
+
+class TestCurrencyFilter:
+    def _render(self, source, context=None):
+        engine = TemplateEngine()
+        engine.update_server_templates({"t": source})
+        return engine.render("t", context or {})
+
+    def test_no_currency_defaults_to_eur(self):
+        assert self._render("{{ 12.5|currency }}") == "12,50 EUR"
+
+    def test_positional_symbol_without_descriptor(self):
+        assert self._render('{{ 12.5|currency("CHF") }}') == "12,50 CHF"
+
+    def test_chf_descriptor(self):
+        out = self._render("{{ 1234.5|currency(currency.ascii) }}", {"currency": _CHF})
+        assert out == "CHF 1'234.50"
+
+    def test_descriptor_wins_over_symbol(self):
+        assert self._render('{{ 12.5|currency("EUR") }}', {"currency": _CHF}) == "CHF 12.50"
+
+    def test_negative_chf_and_eur(self):
+        assert self._render("{{ -3.6|currency }}", {"currency": _CHF}) == "CHF -3.60"
+        assert self._render("{{ -3.6|currency }}") == "-3,60 EUR"
+
+    def test_string_currency_falls_back(self):
+        assert self._render("{{ 12.5|currency }}", {"currency": "CHF"}) == "12,50 EUR"
+        assert self._render("{{ 12.5|currency }}", {"currency": None}) == "12,50 EUR"
+
+    def test_partial_descriptor_uses_defaults(self):
+        partial = {"ascii": "EUR", "short": "EUR", "format": {"decimalSeparator": ","}}
+        assert self._render("{{ 1234.5|currency }}", {"currency": partial}) == "1.234,50 EUR"
+        assert self._render("{{ 1234.5|currency }}", {"currency": {}}) == "1.234,50 EUR"
+
+    def test_non_numeric_value(self):
+        assert self._render("{{ 'abc'|currency }}") == "abc"
+
+    def test_template_level_set_visible_in_loop_and_macro(self):
+        source = (
+            "{% set currency = " + repr(_CHF) + " %}\n"
+            "{% macro m(x) %}{{ x|currency(currency.ascii) }}{% endmacro %}\n"
+            "{% for i in [1] %}{{ 12.5|currency(currency.ascii) }}{% endfor %}|{{ m(12.5) }}"
+        )
+        out = self._render(source)
+        assert out.split("|") == ["CHF 12.50", "CHF 12.50"]
 
 
 class TestTemplateEngine:

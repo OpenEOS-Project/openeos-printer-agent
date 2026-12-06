@@ -1,9 +1,12 @@
 import logging
+from collections.abc import Mapping
 from pathlib import Path
 from typing import Any, Optional
 
-from jinja2 import Environment, FileSystemLoader, TemplateNotFound
+from jinja2 import Environment, FileSystemLoader, TemplateNotFound, pass_context
+from jinja2.runtime import Context
 
+from .money_format import format_money
 from .paths import default_data_dir, resource_dir
 
 logger = logging.getLogger(__name__)
@@ -43,14 +46,30 @@ def _filter_center(value: Any, width: int, fillchar: str = " ") -> str:
     return str(value).center(width, fillchar)
 
 
-def _filter_currency(value: Any, symbol: str = "EUR", decimals: int = 2) -> str:
-    """Format a number as currency."""
-    try:
-        num = float(value)
-        formatted = f"{num:,.{decimals}f}".replace(",", "X").replace(".", ",").replace("X", ".")
-        return f"{formatted} {symbol}"
-    except (ValueError, TypeError):
-        return str(value)
+@pass_context
+def _filter_currency(ctx: Context, value: Any, symbol: Optional[str] = None, decimals: int = 2) -> str:
+    """Format a number as currency.
+
+    Reads the job's ``currency`` descriptor from the template context (the
+    ASCII code, separators and symbol position, never the Unicode symbol: the
+    printers use CP437). A positional ``symbol`` is the fallback for old API
+    versions that send no descriptor; a descriptor, when present, wins.
+    """
+    descriptor = ctx.get("currency")
+    if not isinstance(descriptor, Mapping):
+        return format_money(value, symbol=symbol or "EUR", decimals=decimals)
+    fmt = descriptor.get("format")
+    if not isinstance(fmt, Mapping):
+        fmt = {}
+    minor_units = descriptor.get("minorUnits")
+    return format_money(
+        value,
+        symbol=descriptor.get("ascii") or symbol or "EUR",
+        decimal_sep=fmt.get("decimalSeparator") or ",",
+        group_sep=fmt.get("groupSeparator") or ".",
+        symbol_first=bool(fmt.get("symbolFirst", False)),
+        decimals=minor_units if isinstance(minor_units, int) else decimals,
+    )
 
 
 class TemplateEngine:
