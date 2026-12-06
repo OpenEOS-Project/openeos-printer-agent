@@ -1,0 +1,64 @@
+<<CENTER>><<BIG>>Schuetzenverein
+Musterstadt e.V.
+Festzelt<</BIG>><</CENTER>>
+<<CENTER>>Hauptstrasse 12, 12345
+Musterstadt<</CENTER>>
+<<CENTER>>Tel: 01234 56789<</CENTER>>
+<<CENTER>>================================<</CENTER>>
+<<CENTER>><<BOLD>><<BIG>>STORNO<</BIG>><</BOLD>><</CENTER>>
+<<CENTER>>Gegenbeleg<</CENTER>>
+--------------------------------
+<<BOLD>>Beleg ST-2026-0007<</BOLD>>
+Datum: 15.06.2026 15:10
+Zu Bestellung #20260615-0042
+(Nr. 42)
+vom 15.06.2026 14:30
+Tisch: 7
+--------------------------------
+-1x Festzeltgarnitu 1.234,50 EUR
+    r Miete inkl.
+    Aufbau und
+    Abbau durch den
+    Verein
+-2x Bratwurst im        7,00 EUR
+    Broetchen
+Pfand:                 -4,00 EUR
+Trinkgeld:             -1,50 EUR
+================================
+enth. MwSt 19%:      -195,75 EUR
+enth. MwSt 7%:         -0,79 EUR
+<<BOLD>>ERSTATTET:         -1.236,00 EUR<</BOLD>>
+--------------------------------
+Rueckgabe: Bar
+(manuell erstattet)
+Transaktion: TX-998877
+Grund: Falsch bestellt, Gast hat
+die Garnitur nicht abgeholt
+Bediener: Max Mustermann
+Kasse: Kasse 1
+--------------------------------
+Kassen-ID: KASSE-01
+Beleg-Nr.: 1042
+TSE-Seriennummer:
+a1b2c3d4e5f60718293a4b5c6d7e8f90
+a1b2c3d4e5f60718293a4b5c6d7e8f90
+TSE-Transaktion: 5821
+Signaturzaehler: 17342
+Start: 2026-06-15T12:29:58.000Z
+Ende:  2026-06-15T12:30:01.000Z
+Algorithmus: ecdsa-plain-SHA256
+Zeitformat: unixTime
+Signatur:
+MEUCIQDx7Yk3m0pQ9LrT2vWb8nHc4Fz1
+AaGd6sJuE5oXiK7yRwIgB2cVt9NqPl0M
+hUe3ZfDo8SjA4xKrW1yTn6bCvL5mQ7sE
+=
+<<CENTER>><<QRCODE:V0;KASSE-01;Kassenbeleg-V1;Beleg^42.50_0.00_0.00_0.00_0.00^42.50:Bar;5821;17342;unixTime;ecdsa-plain-SHA256>><</CENTER>>
+--------------------------------
+<<CENTER>>Betrag erhalten:<</CENTER>>
+
+
+<<CENTER>>________________________<</CENTER>>
+<<CENTER>>Unterschrift<</CENTER>>
+<<FEED:3>>
+<<CUT>>
