@@ -1,0 +1,37 @@
+<<CENTER>><<BIG>>Schuetzenverein
+Musterstadt e.V.
+Festzelt<</BIG>><</CENTER>>
+<<CENTER>>Hauptstrasse 12, 12345 Musterstadt<</CENTER>>
+<<CENTER>>Tel: 01234 56789<</CENTER>>
+<<CENTER>>==========================================<</CENTER>>
+<<CENTER>>Sommerfest 2026<</CENTER>>
+<<CENTER>>------------------------------------------<</CENTER>>
+<<BOLD>>Bestellung #20260615-0042<</BOLD>>
+Datum: 15.06.2026 14:30
+Tisch: 7
+Kunde: Familie Mueller
+------------------------------------------
+2x  Bratwurst im Broetchen        7,00 EUR
+1x  Cola 0.5l                     3,50 EUR
+1x  Festzeltgarnitur Miete    1.234,50 EUR
+    inkl. Aufbau und Abbau
+    durch den Verein
+     Hinweis: Lieferung am Freitag vor 12
+     Uhr
+==========================================
+Zwischensumme:                1.245,00 EUR
+Rabatt:                         -12,50 EUR
+Pfand:                            4,00 EUR
+Servicegebuehr:                   2,50 EUR
+Trinkgeld:                        1,50 EUR
+enth. MwSt 19%:                 198,06 EUR
+<<BOLD>>GESAMT:                       1.240,50 EUR<</BOLD>>
+------------------------------------------
+Zahlungsart: Bar
+Bezahlt: 1.250,00 EUR
+Rueckgeld: 9,50 EUR
+------------------------------------------
+<<CENTER>>Vielen Dank fuer Ihren Einkauf!<</CENTER>>
+<<CENTER>>15.06.2026 14:30<</CENTER>>
+<<FEED:3>>
+<<CUT>>

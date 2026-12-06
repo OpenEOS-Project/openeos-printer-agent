@@ -22,6 +22,7 @@ _PAYLOAD_TEMPLATES = {
     "receipt_de_vat": "receipt",
     "receipt_de_exempt": "receipt",
     "receipt_de_tokens": "receipt",
+    "receipt_de_legacytax": "receipt",
     "refund_de": "refund_receipt",
     "order_ticket_de": "order_ticket",
 }

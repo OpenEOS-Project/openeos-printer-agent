@@ -1,0 +1,42 @@
+{
+  "organization": {
+    "name": "Schuetzenverein Musterstadt e.V. Festzelt",
+    "address": "Hauptstrasse 12, 12345 Musterstadt",
+    "phone": "01234 56789"
+  },
+  "event_name": "Sommerfest 2026",
+  "order_number": "20260615-0042",
+  "created_at": "2026-06-15T14:30:00",
+  "table_number": "7",
+  "customer_name": "Familie Mueller",
+  "items": [
+    {
+      "quantity": 2,
+      "name": "Bratwurst im Broetchen",
+      "total": 7.0
+    },
+    {
+      "quantity": 1,
+      "name": "Cola 0.5l",
+      "total": 3.5
+    },
+    {
+      "quantity": 1,
+      "name": "Festzeltgarnitur Miete inkl. Aufbau und Abbau durch den Verein",
+      "total": 1234.5,
+      "notes": "Lieferung am Freitag vor 12 Uhr"
+    }
+  ],
+  "subtotal": 1245.0,
+  "discount_amount": 12.5,
+  "pfand_total": 4.0,
+  "tip_amount": 1.5,
+  "total": 1240.5,
+  "payment_method": "cash",
+  "payment_label": "Bar",
+  "paid_amount": 1250.0,
+  "change": 9.5,
+  "service_fee": 2.5,
+  "tax_rate": 19,
+  "tax_amount": 198.06
+}
