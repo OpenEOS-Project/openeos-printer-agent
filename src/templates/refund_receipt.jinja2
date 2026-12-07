@@ -95,7 +95,7 @@ vom {{ original_created_at|strftime("%d.%m.%Y %H:%M") }}
 {{ ("Kasse: " ~ device_name)|wordwrap(cols, true, "\n") }}
 {% endif %}
 {# TSE-Angaben nach AEAO zu § 146a Nr. 2.2 und DSFinV-K Anhang I (Vertrag:
-   tse-swissbit-plan.md §8.6): Kassen-ID (Client-ID), Beleg-Nr.,
+   Cloud-TSE-Plan §8.6): Kassen-ID (Client-ID), Beleg-Nr.,
    TSE-Seriennummer und Signatur ungekuerzt (umbrochen), Transaktionsnummer,
    Signaturzaehler, Start/Ende in UTC wie von der TSE geliefert, QR-Code
    (V0). Ohne Signatur nur der Ausfallvermerk, bei Trainingsbuchungen der
