@@ -55,6 +55,11 @@ def _filter_currency(ctx: Context, value: Any, symbol: Optional[str] = None, dec
     printers use CP437). A positional ``symbol`` is the fallback for old API
     versions that send no descriptor; a descriptor, when present, wins.
 
+    The descriptor also wins over explicit filter arguments: with a descriptor,
+    ``|currency("X", 0)`` still prints the job's currency with its
+    ``minorUnits``. The built-in templates pass no arguments; an organization's
+    own template that does will print the job's currency instead.
+
     Only template-level names are visible to the filter (job data and top-level
     ``{% set %}``); a ``currency`` set inside for/with/macro parameters is not
     seen. A malformed descriptor never raises: bad fields fall back to the
