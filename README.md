@@ -15,6 +15,7 @@ what is configured in the OpenEOS web app, not on the PC.
 - Printing: ESC/POS via USB, raw TCP 9100, or the Windows spooler ("Generic / Text Only")
 - Crash-safe job queue (jobs survive restarts), per-printer retries
 - Jinja2 templates with per-organisation overrides from the platform
+- Formats amounts from the job's currency (CHF support). Requires no API change; older APIs print as before. When a job carries a currency, it also overrides explicit arguments such as `|currency("X", 0)` in organization templates.
 - Local status page with pairing code and found printers: `http://localhost:8080`
 - Desktop window with tray icon (Windows, Linux desktops): pairing code, printers, queue, errors, test print, service control
 - Keeps Windows awake while connected; local JSON API `/api/ui/*` (this machine only)
@@ -337,6 +338,8 @@ TZ=UTC pytest                 # unit + integration tests (fake API in tests/fake
 ruff check . && ruff format --check . && mypy src
 pip install -r requirements-build.txt && pyinstaller openeos-printer-agent.spec   # dist/openeos-printer-agent
 ```
+
+`tests/golden/` pins the German template output; re-run `tests/golden/capture.py` only once the German output is verified correct (it overwrites the goldens).
 
 Releases: push a tag `v*` - the workflow builds the three binaries, adds
 `SHA256SUMS` and attaches them to a GitHub release. The version lives in

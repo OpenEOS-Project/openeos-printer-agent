@@ -1,0 +1,42 @@
+{
+  "order_number": "20260615-0042",
+  "daily_number": 42,
+  "table_number": "7",
+  "customer_name": "Familie Mueller",
+  "created_at": "2026-06-15T14:30:00",
+  "items": [
+    {
+      "quantity": 2,
+      "name": "Bratwurst im Broetchen",
+      "total": 7.0,
+      "options": [
+        "mit Senf",
+        "ohne Zwiebeln"
+      ],
+      "notes": "bitte gut durch"
+    },
+    {
+      "quantity": 1,
+      "name": "Festzeltgarnitur Miete inkl. Aufbau und Abbau durch den Verein",
+      "total": 1234.5
+    }
+  ],
+  "total": 1241.5,
+  "payment_method": "cash",
+  "payment_label": "Bar",
+  "currency": {
+    "code": "EUR",
+    "minorUnits": 2,
+    "symbol": "€",
+    "short": "€",
+    "ascii": "EUR",
+    "roundingStep": 0.01,
+    "format": {
+      "decimalSeparator": ",",
+      "groupSeparator": ".",
+      "symbolFirst": false
+    }
+  },
+  "rounding_amount": 0,
+  "tax_label": "MwSt"
+}

@@ -2,7 +2,8 @@ import re
 
 import pytest
 
-from src.template_engine import TemplateEngine, _filter_currency, _filter_strftime
+from src.money_format import format_money
+from src.template_engine import TemplateEngine, _filter_strftime
 
 
 class TestFilters:
@@ -18,14 +19,96 @@ class TestFilters:
         assert _filter_strftime("not-a-date") == "not-a-date"
 
     def test_currency_basic(self):
-        assert _filter_currency(10.5) == "10,50 EUR"
+        assert format_money(10.5) == "10,50 EUR"
 
     def test_currency_thousands(self):
-        result = _filter_currency(1234.56)
+        result = format_money(1234.56)
         assert "1.234,56" in result
 
     def test_currency_zero(self):
-        assert _filter_currency(0) == "0,00 EUR"
+        assert format_money(0) == "0,00 EUR"
+
+
+_CHF = {
+    "code": "CHF",
+    "minorUnits": 2,
+    "symbol": "CHF",
+    "short": "Fr.",
+    "ascii": "CHF",
+    "roundingStep": 0.05,
+    "format": {"decimalSeparator": ".", "groupSeparator": "'", "symbolFirst": True},
+}
+
+
+class TestCurrencyFilter:
+    def _render(self, source, context=None):
+        engine = TemplateEngine()
+        engine.update_server_templates({"t": source})
+        return engine.render("t", context or {})
+
+    def test_no_currency_defaults_to_eur(self):
+        assert self._render("{{ 12.5|currency }}") == "12,50 EUR"
+
+    def test_positional_symbol_without_descriptor(self):
+        assert self._render('{{ 12.5|currency("CHF") }}') == "12,50 CHF"
+
+    def test_chf_descriptor(self):
+        out = self._render("{{ 1234.5|currency(currency.ascii) }}", {"currency": _CHF})
+        assert out == "CHF 1'234.50"
+
+    def test_descriptor_wins_over_symbol(self):
+        assert self._render('{{ 12.5|currency("EUR") }}', {"currency": _CHF}) == "CHF 12.50"
+
+    def test_negative_chf_and_eur(self):
+        assert self._render("{{ -3.6|currency }}", {"currency": _CHF}) == "CHF -3.60"
+        assert self._render("{{ -3.6|currency }}") == "-3,60 EUR"
+
+    def test_string_currency_falls_back(self):
+        assert self._render("{{ 12.5|currency }}", {"currency": "CHF"}) == "12,50 EUR"
+        assert self._render("{{ 12.5|currency }}", {"currency": None}) == "12,50 EUR"
+
+    def test_partial_descriptor_uses_defaults(self):
+        partial = {"ascii": "EUR", "short": "EUR", "format": {"decimalSeparator": ","}}
+        assert self._render("{{ 1234.5|currency }}", {"currency": partial}) == "1.234,50 EUR"
+        assert self._render("{{ 1234.5|currency }}", {"currency": {}}) == "1.234,50 EUR"
+
+    def test_empty_group_separator_means_no_grouping(self):
+        desc = {"ascii": "CHF", "format": {"decimalSeparator": ".", "groupSeparator": "", "symbolFirst": True}}
+        assert self._render("{{ 1234567.5|currency }}", {"currency": desc}) == "CHF 1234567.50"
+
+    @pytest.mark.parametrize("bad", [True, -1, "2", 5, 2.0, None])
+    def test_malformed_minor_units_use_decimals_argument(self, bad):
+        desc = {**_CHF, "minorUnits": bad}
+        assert self._render("{{ 1.5|currency }}", {"currency": desc}) == "CHF 1.50"
+
+    def test_non_str_separator_uses_default(self):
+        desc = {"ascii": "CHF", "format": {"decimalSeparator": 5, "groupSeparator": None}}
+        assert self._render("{{ 1234.5|currency }}", {"currency": desc}) == "1.234,50 CHF"
+
+    def test_non_bool_symbol_first_is_false(self):
+        desc = {"ascii": "CHF", "format": {"symbolFirst": "false"}}
+        assert self._render("{{ 1.5|currency }}", {"currency": desc}) == "1,50 CHF"
+
+    def test_missing_ascii_falls_back_to_code(self):
+        assert self._render("{{ 1.5|currency }}", {"currency": {"code": "CHF"}}) == "1,50 CHF"
+        assert self._render("{{ 1.5|currency }}", {"currency": {"code": "CHF", "ascii": ""}}) == "1,50 CHF"
+        assert self._render("{{ 1.5|currency }}", {"currency": {"code": "CHF", "ascii": 7}}) == "1,50 CHF"
+
+    def test_missing_ascii_and_code_falls_back_to_symbol_then_eur(self):
+        assert self._render('{{ 1.5|currency("XYZ") }}', {"currency": {"code": ""}}) == "1,50 XYZ"
+        assert self._render("{{ 1.5|currency }}", {"currency": {"code": 3}}) == "1,50 EUR"
+
+    def test_non_numeric_value(self):
+        assert self._render("{{ 'abc'|currency }}") == "abc"
+
+    def test_template_level_set_visible_in_loop_and_macro(self):
+        source = (
+            "{% set currency = " + repr(_CHF) + " %}\n"
+            "{% macro m(x) %}{{ x|currency(currency.ascii) }}{% endmacro %}\n"
+            "{% for i in [1] %}{{ 12.5|currency(currency.ascii) }}{% endfor %}|{{ m(12.5) }}"
+        )
+        out = self._render(source)
+        assert out.split("|") == ["CHF 12.50", "CHF 12.50"]
 
 
 class TestTemplateEngine:
@@ -590,19 +673,18 @@ class TestFiscalNotes:
 
     @pytest.mark.parametrize("name", ["receipt", "refund_receipt"])
     @pytest.mark.parametrize("cols, paper", [(32, 58), (42, 80)])
-    def test_vat_exempt_notice_replaces_vat_lines(self, sample_print_job, name, cols, paper):
+    def test_vat_exempt_notice_printed_above_total(self, sample_print_job, name, cols, paper):
+        # Like the API (receipt-tax.util.ts), an exempt job carries the notice and no tax keys:
+        # the template no longer suppresses tax lines itself, it prints what it is sent.
         payload = {
             **sample_print_job["payload"],
             "paper_width": paper,
             "vat_exempt_notice": VAT_EXEMPT_NOTICE,
-            "tax_lines": [{"rate": 19, "tax": 1.68}],
-            "tax_amount": 1.68,
         }
         result = TemplateEngine().render(name, payload)
         # "§" fehlt in CP437, auf Papier steht "Par.".
         assert "§" not in result
         assert "Steuerfrei nach Par. 19 Abs. 1 UStG (Kleinunternehmer)" in " ".join(printed_lines(result))
-        assert "MwSt" not in result
         assert all(width <= cols for width, _ in printed_widths(result))
         lines = printed_lines(result)
         notice = next(i for i, line in enumerate(lines) if line.startswith("Steuerfrei"))

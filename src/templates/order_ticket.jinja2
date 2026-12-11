@@ -1,6 +1,7 @@
 {# Zeichen pro Zeile: `columns` des Druckers, sonst 42 (80 mm) bzw. 32 (58 mm).
    Keine Zeile darf breiter sein, BIG zaehlt doppelt. #}
 {% set cols = columns|default(42 if paper_width|default(80) == 80 else 32, true)|int %}
+{% set currency = currency if currency is defined and currency is mapping else {'ascii':'EUR','short':'EUR','format':{'decimalSeparator':',','groupSeparator':'.','symbolFirst':False}} %}
 {% set sep = "=" * cols %}
 {% set line = "-" * cols %}
 {% macro row(label, value) %}{{ label }}{{ value|rjust(cols - label|length) }}{% endmacro %}
@@ -23,7 +24,7 @@ Datum: {{ created_at|strftime("%d.%m.%Y %H:%M") }}
 {{ sep }}
 {% for item in items|default([]) %}
 {% set qty = "%-3s"|format(item.quantity ~ "x") %}
-{% set amount = "" if no_prices else item.total|currency %}
+{% set amount = "" if no_prices else item.total|currency(currency.ascii) %}
 {% set name_width = cols - qty|length - amount|length - (1 if no_prices else 2) %}
 {% set name_lines = (item.name|wordwrap(name_width, true, "\n")).split("\n") %}
 {% if no_prices %}
@@ -45,7 +46,10 @@ Datum: {{ created_at|strftime("%d.%m.%Y %H:%M") }}
 {% endfor %}
 {{ sep }}
 {% if not no_prices %}
-<<BOLD>>{{ row("GESAMT:", total|default(0)|currency) }}<</BOLD>>
+{% if rounding_amount is defined and rounding_amount|float != 0 %}
+{{ row("Rundung:", rounding_amount|float|currency(currency.ascii)) }}
+{% endif %}
+<<BOLD>>{{ row("GESAMT:", total|default(0)|currency(currency.ascii)) }}<</BOLD>>
 {% if payment_method is defined %}
 {{ line }}
 {{ ("Zahlungsart: " ~ payment_label|default(payment_method))|wordwrap(cols, true, "\n") }}

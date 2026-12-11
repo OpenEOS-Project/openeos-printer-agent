@@ -1,0 +1,55 @@
+<<CENTER>><<BIG>>Schuetzenverein
+Musterstadt e.V.
+Festzelt<</BIG>><</CENTER>>
+<<CENTER>>Hauptstrasse 12, 12345 Musterstadt<</CENTER>>
+<<CENTER>>Tel: 01234 56789<</CENTER>>
+<<CENTER>>==========================================<</CENTER>>
+<<CENTER>>Sommerfest 2026<</CENTER>>
+<<CENTER>>------------------------------------------<</CENTER>>
+<<BOLD>>Bestellung #20260615-0042<</BOLD>>
+Datum: 15.06.2026 14:30
+Tisch: 7
+Kunde: Familie Mueller
+------------------------------------------
+2x  Bratwurst im Broetchen        7,00 EUR
+1x  Cola 0.5l                     3,50 EUR
+1x  Festzeltgarnitur Miete    1.234,50 EUR
+    inkl. Aufbau und Abbau
+    durch den Verein
+     Hinweis: Lieferung am Freitag vor 12
+     Uhr
+==========================================
+Zwischensumme:                1.245,00 EUR
+Rabatt:                         -12,50 EUR
+Pfand:                            4,00 EUR
+Trinkgeld:                        1,50 EUR
+enth. MwSt 19%:                 195,75 EUR
+enth. MwSt 7%:                    0,79 EUR
+<<BOLD>>GESAMT:                       1.238,00 EUR<</BOLD>>
+------------------------------------------
+Zahlungsart: Bar
+Bezahlt: 1.300,00 EUR
+Rueckgeld: 62,00 EUR
+------------------------------------------
+Kassen-ID: KASSE-01
+Beleg-Nr.: 1042
+TSE-Seriennummer:
+a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5
+f60718293a4b5c6d7e8f90
+TSE-Transaktion: 5821
+Signaturzaehler: 17342
+Start: 2026-06-15T12:29:58.000Z
+Ende:  2026-06-15T12:30:01.000Z
+Algorithmus: ecdsa-plain-SHA256
+Zeitformat: unixTime
+Signatur:
+MEUCIQDx7Yk3m0pQ9LrT2vWb8nHc4Fz1AaGd6sJuE5
+oXiK7yRwIgB2cVt9NqPl0MhUe3ZfDo8SjA4xKrW1yT
+n6bCvL5mQ7sE=
+<<CENTER>><<QRCODE:V0;KASSE-01;Kassenbeleg-V1;Beleg^42.50_0.00_0.00_0.00_0.00^42.50:Bar;5821;17342;unixTime;ecdsa-plain-SHA256>><</CENTER>>
+------------------------------------------
+<<CENTER>><<QRCODE:https://example.org/r/20260615-0042>><</CENTER>>
+<<CENTER>>Vielen Dank fuer Ihren Einkauf!<</CENTER>>
+<<CENTER>>15.06.2026 14:30<</CENTER>>
+<<FEED:3>>
+<<CUT>>
