@@ -209,3 +209,32 @@ def test_golden_files_match_cases() -> None:
     assert on_disk == expected
     de_payloads = {f"{n}_{v}" for n in _PAYLOAD_TEMPLATES for v in _VARIANTS}
     assert {p.stem for p in PAYLOADS.glob("*.json")} == de_payloads | set(CH_FIXTURES)
+
+
+@pytest.mark.parametrize("columns", WIDTHS)
+@pytest.mark.parametrize("rounding", [0, 0.0, "0.00", None])
+@pytest.mark.parametrize(
+    ("template", "payload"),
+    [("receipt", "receipt_ch_registered"), ("order_ticket", "order_ticket_ch")],
+)
+def test_ch_no_rounding_row_without_cash_rounding(template: str, payload: str, rounding: Any, columns: int) -> None:
+    """Only cash is rounded to CHF 0.05; card and online payments are charged exactly.
+
+    The API then sends ``rounding_amount`` 0 (or, from older APIs, nothing): the receipt and the
+    order ticket must not print a "Rundung" row, and the total is printed as sent, to the Rappen.
+    """
+    data: dict[str, Any] = json.loads((PAYLOADS / f"{payload}.json").read_text(encoding="utf-8"))
+    data["columns"] = columns
+    data["total"] = round(data["total"] - data["rounding_amount"], 2)
+    if rounding is None:
+        del data["rounding_amount"]
+    else:
+        data["rounding_amount"] = rounding
+    if template == "receipt":
+        data.update(payment_method="card", payment_label="Karte", paid_amount=data["total"], change=0)
+    with tempfile.TemporaryDirectory() as cache_dir:
+        rendered = TemplateEngine(cache_dir=Path(cache_dir)).render(template, data)
+    lines = plain_lines(rendered)
+    assert "Rundung" not in rendered
+    expected_total = "CHF 12.37" if template == "receipt" else "CHF 12'362.60"
+    assert "GESAMT:" + expected_total.rjust(columns - 7) in lines
