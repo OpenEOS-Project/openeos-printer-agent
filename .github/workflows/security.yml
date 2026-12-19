@@ -79,7 +79,6 @@ jobs:
     name: pip-audit (runtime)
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    continue-on-error: ${{ github.event_name == 'pull_request' }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -92,9 +91,14 @@ jobs:
           python-version: '3.12'
 
       - name: pip-audit
+        env:
+          EVENT: ${{ github.event_name }}
         run: |
           python -m pip install --quiet 'pip-audit==2.10.1'
-          python -m pip_audit --progress-spinner off -r requirements.txt
+          python -m pip_audit --progress-spinner off -r requirements.txt || {
+            [ "$EVENT" = pull_request ] || exit 1
+            echo "::warning title=pip-audit::Bekannte Luecken in Abhaengigkeiten (siehe Log) – im PR nur ein Hinweis."
+          }
 
   # Geheimnisse in Commits: im PR nur dessen Commits, auf main die neuen
   # Commits des Pushs, im Wochenlauf die ganze Historie. Blockiert.
