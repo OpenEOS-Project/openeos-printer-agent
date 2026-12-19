@@ -1,0 +1,30 @@
+<<CENTER>><<BIG>>Schuetzenverein
+Musterstadt e.V.
+Festzelt<</BIG>><</CENTER>>
+<<CENTER>>Hauptstrasse 12, 12345
+Musterstadt<</CENTER>>
+<<CENTER>>Tel: 01234 56789<</CENTER>>
+<<CENTER>>================================<</CENTER>>
+<<CENTER>>Sommerfest 2026<</CENTER>>
+<<CENTER>>--------------------------------<</CENTER>>
+<<BOLD>>Bestellung #20260615-0042<</BOLD>>
+Datum: 15.06.2026 14:30
+Tisch: 7
+Kunde: Familie Mueller
+--------------------------------
+2x  Bratwurst im        7,00 EUR
+    Broetchen
+1x  Cola 0.5l           3,50 EUR
+================================
+Zwischensumme:         10,50 EUR
+enth. MwSt 19%:         1,68 EUR
+<<BOLD>>GESAMT:                10,50 EUR<</BOLD>>
+--------------------------------
+Zahlungsart: Wertmarken und Bar
+Bezahlt: 20,00 EUR
+Rueckgeld: 9,50 EUR
+--------------------------------
+<<CENTER>>Vielen Dank fuer Ihren Einkauf!<</CENTER>>
+<<CENTER>>15.06.2026 14:30<</CENTER>>
+<<FEED:3>>
+<<CUT>>

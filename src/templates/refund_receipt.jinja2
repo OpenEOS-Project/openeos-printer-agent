@@ -1,9 +1,12 @@
 {# Zeichen pro Zeile: `columns` des Druckers, sonst 42 (80 mm) bzw. 32 (58 mm).
    Keine Zeile darf breiter sein, BIG zaehlt doppelt. #}
 {% set cols = columns|default(42 if paper_width|default(80) == 80 else 32, true)|int %}
+{% set currency = currency if currency is defined and currency is mapping else {'ascii':'EUR','short':'EUR','format':{'decimalSeparator':',','groupSeparator':'.','symbolFirst':False}} %}
 {% set sep = "=" * cols %}
 {% set line = "-" * cols %}
 {% macro row(label, value) %}{{ label }}{{ value|rjust(cols - label|length) }}{% endmacro %}
+{# Steuerwort der Steuerzeilen: in der Schweiz „MWST“ (tax_label), sonst „MwSt“. #}
+{% set tax_word = tax_label|default("MwSt", true) %}
 {% if is_test %}
 <<CENTER>><<BOLD>><<BIG>>** TESTMODUS **<</BIG>><</BOLD>><</CENTER>>
 
@@ -14,6 +17,10 @@
 {% endif %}
 {% if organization.phone is defined and organization.phone %}
 <<CENTER>>{{ ("Tel: " ~ organization.phone)|wordwrap(cols, true, "\n") }}<</CENTER>>
+{% endif %}
+{# MWST-Nummer eingetragener Schweizer Organisationen (Art. 26 MWSTG). #}
+{% if organization.vat_number is defined and organization.vat_number %}
+<<CENTER>>{{ organization.vat_number|wordwrap(cols, true, "\n") }}<</CENTER>>
 {% endif %}
 <<CENTER>>{{ sep }}<</CENTER>>
 <<CENTER>><<BOLD>><<BIG>>{{ "STORNO" if refund_kind|default("refund") == "cancellation" else "ERSTATTUNG" }}<</BIG>><</BOLD>><</CENTER>>
@@ -35,7 +42,7 @@ vom {{ original_created_at|strftime("%d.%m.%Y %H:%M") }}
 {# Wie auf dem Kassenbeleg: Betrag rechtsbuendig, der Name bricht um. #}
 {% for item in items|default([]) %}
 {% set qty = "%-3s"|format("-" ~ item.quantity ~ "x") %}
-{% set amount = item.total|currency %}
+{% set amount = item.total|currency(currency.ascii) %}
 {% set name_width = cols - qty|length - amount|length - 2 %}
 {% set name_lines = (item.name|wordwrap(name_width, true, "\n")).split("\n") %}
 {{ qty }} {{ name_lines[0].ljust(name_width) }} {{ amount }}
@@ -44,24 +51,32 @@ vom {{ original_created_at|strftime("%d.%m.%Y %H:%M") }}
 {% endfor %}
 {% endfor %}
 {% if pfand_amount is defined and pfand_amount %}
-{{ row("Pfand:", pfand_amount|currency) }}
+{{ row("Pfand:", pfand_amount|currency(currency.ascii)) }}
 {% endif %}
 {% if tip_amount is defined and tip_amount %}
-{{ row("Trinkgeld:", tip_amount|currency) }}
+{{ row("Trinkgeld:", tip_amount|currency(currency.ascii)) }}
 {% endif %}
 {{ sep }}
-{# Kleinunternehmer (§ 19 UStG) weisen keine MwSt aus: statt der MwSt-Zeilen
-   der Hinweis auf die Steuerbefreiung. "§" fehlt in der Standard-Codepage
-   CP437 der Drucker; python-escpos muesste dafuer auf eine Codepage
-   umschalten, die viele Drucker anders belegen. Deshalb "Par.". #}
-{% if vat_exempt_notice is defined and vat_exempt_notice %}
-{{ vat_exempt_notice|replace("§", "Par.")|wordwrap(cols, true, "\n") }}
-{% elif tax_lines is defined and tax_lines %}
+{% if tax_lines is defined and tax_lines %}
 {% for tl in tax_lines %}
-{{ row("enth. MwSt " ~ (tl.rate|int if tl.rate == tl.rate|int else tl.rate) ~ "%:", tl.tax|currency) }}
+{% if tax_word == "MWST" and tl.gross is defined %}
+{% set tl_label = "enth. MWST " ~ (tl.rate|int if tl.rate == tl.rate|int else tl.rate) ~ "% auf " ~ tl.gross|currency(currency.ascii) ~ ":" %}
+{% set tl_tax = tl.tax|currency(currency.ascii) %}
+{% if tl_label|length + tl_tax|length + 1 <= cols %}
+{{ row(tl_label, tl_tax) }}
+{% else %}
+{{ tl_label|wordwrap(cols, true, "\n") }}
+{{ tl_tax|rjust(cols) }}
+{% endif %}
+{% else %}
+{{ row("enth. " ~ tax_word ~ " " ~ (tl.rate|int if tl.rate == tl.rate|int else tl.rate) ~ "%:", tl.tax|currency(currency.ascii)) }}
+{% endif %}
 {% endfor %}
 {% endif %}
-<<BOLD>>{{ row("ERSTATTET:", total|default(0)|currency) }}<</BOLD>>
+{% if vat_exempt_notice is defined and vat_exempt_notice %}
+{{ vat_exempt_notice|replace("§", "Par.")|wordwrap(cols, true, "\n") }}
+{% endif %}
+<<BOLD>>{{ row("ERSTATTET:", total|default(0)|currency(currency.ascii)) }}<</BOLD>>
 {{ line }}
 {{ ("Rueckgabe: " ~ payment_label|default(payment_method))|wordwrap(cols, true, "\n") }}
 {% if refund_status is defined and refund_status == "manual" %}
@@ -80,11 +95,10 @@ vom {{ original_created_at|strftime("%d.%m.%Y %H:%M") }}
 {{ ("Kasse: " ~ device_name)|wordwrap(cols, true, "\n") }}
 {% endif %}
 {# TSE-Angaben nach AEAO zu § 146a Nr. 2.2 und DSFinV-K Anhang I (Vertrag:
-   tse-swissbit-plan.md §8.6): Kassen-ID (Client-ID), Beleg-Nr.,
+   Cloud-TSE-Plan §8.6): Kassen-ID (Client-ID), Beleg-Nr.,
    TSE-Seriennummer und Signatur ungekuerzt (umbrochen), Transaktionsnummer,
    Signaturzaehler, Start/Ende in UTC wie von der TSE geliefert, QR-Code
-   (V0). Ohne Signatur nur der Ausfallvermerk (beim Nachdruck mit der
-   nachgeholten Signatur), bei Trainingsbuchungen der
+   (V0). Ohne Signatur nur der Ausfallvermerk, bei Trainingsbuchungen der
    Trainingsvermerk. Eigenstaendig (braucht weder `cols` noch `line`), damit
    die API den Block auch an eigene Vorlagen haengen kann. #}
 {% if tse is defined and tse %}
@@ -104,11 +118,8 @@ vom {{ original_created_at|strftime("%d.%m.%Y %H:%M") }}
 TSE-Seriennummer:
 {{ tse.serial_number|wordwrap(tse_cols, true, "\n") }}
 {% endif %}
-{# Nachdruck eines Ausfallbelegs: die spaeter nachgeholte Signatur steht
-   nur als Text auf dem Beleg, nie als QR-Code (der Beleg selbst blieb
-   unsigniert). #}
 {% if tse.late_signature is defined and tse.late_signature %}
-Signatur nach Belegausgabe:
+{{ ("Signatur nach Belegausgabe:")|wordwrap(tse_cols, true, "\n") }}
 {{ ("TSE-Transaktion: " ~ tse.late_signature.transaction_number)|wordwrap(tse_cols, true, "\n") }}
 {{ ("Signaturzaehler: " ~ tse.late_signature.signature_counter)|wordwrap(tse_cols, true, "\n") }}
 {{ ("Ende:  " ~ tse.late_signature.finish_time)|wordwrap(tse_cols, true, "\n") }}
@@ -125,8 +136,6 @@ TSE-Seriennummer:
 {{ tse.serial_number|wordwrap(tse_cols, true, "\n") }}
 {{ ("TSE-Transaktion: " ~ tse.transaction_number)|wordwrap(tse_cols, true, "\n") }}
 {{ ("Signaturzaehler: " ~ tse.signature_counter)|wordwrap(tse_cols, true, "\n") }}
-{# Bestellbeginn (DSFinV-K Tz. 2.7.3): Beginn des Vorgangs, wenn er vor
-   dem Start der Kassenbeleg-Transaktion liegt. #}
 {% if tse.order_start_time is defined and tse.order_start_time %}
 {{ ("Bestellbeginn: " ~ tse.order_start_time)|wordwrap(tse_cols, true, "\n") }}
 {% endif %}

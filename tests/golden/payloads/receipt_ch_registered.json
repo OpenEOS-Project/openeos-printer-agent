@@ -1,0 +1,33 @@
+{
+  "organization": {
+    "name": "Turnverein Seehof Festwirtschaft",
+    "address": "Dorfstrasse 8, 8000 Zuerich",
+    "phone": "044 555 66 77",
+    "vat_number": "CHE-123.456.789 MWST"
+  },
+  "event_name": "Dorffest 2026",
+  "order_number": "20260615-0042",
+  "created_at": "2026-06-15T14:30:00",
+  "table_number": "7",
+  "customer_name": "Familie Meier",
+  "items": [
+    {"quantity": 2, "name": "Bratwurst mit Brot", "total": 10.02},
+    {"quantity": 1, "name": "Mineralwasser 0.5l", "total": 2.35}
+  ],
+  "subtotal": 12.37,
+  "discount_amount": 0,
+  "pfand_total": 0,
+  "tip_amount": 0,
+  "rounding_amount": -0.02,
+  "total": 12.35,
+  "payment_method": "cash",
+  "payment_label": "Bar",
+  "paid_amount": 20.0,
+  "change": 7.65,
+  "tax_lines": [
+    {"rate": 8.1, "net": 9.27, "tax": 0.75, "gross": 10.02},
+    {"rate": 2.6, "net": 2.27, "tax": 0.06, "gross": 2.33}
+  ],
+  "tax_label": "MWST",
+  "currency": {"code": "CHF", "minorUnits": 2, "symbol": "CHF", "short": "Fr.", "ascii": "CHF", "roundingStep": 0.05, "format": {"decimalSeparator": ".", "groupSeparator": "'", "symbolFirst": true}}
+}

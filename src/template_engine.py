@@ -1,9 +1,12 @@
 import logging
+from collections.abc import Mapping
 from pathlib import Path
 from typing import Any, Optional
 
-from jinja2 import Environment, FileSystemLoader, TemplateNotFound
+from jinja2 import Environment, FileSystemLoader, TemplateNotFound, pass_context
+from jinja2.runtime import Context
 
+from .money_format import format_money
 from .paths import default_data_dir, resource_dir
 
 logger = logging.getLogger(__name__)
@@ -43,14 +46,50 @@ def _filter_center(value: Any, width: int, fillchar: str = " ") -> str:
     return str(value).center(width, fillchar)
 
 
-def _filter_currency(value: Any, symbol: str = "EUR", decimals: int = 2) -> str:
-    """Format a number as currency."""
-    try:
-        num = float(value)
-        formatted = f"{num:,.{decimals}f}".replace(",", "X").replace(".", ",").replace("X", ".")
-        return f"{formatted} {symbol}"
-    except (ValueError, TypeError):
-        return str(value)
+@pass_context
+def _filter_currency(ctx: Context, value: Any, symbol: Optional[str] = None, decimals: int = 2) -> str:
+    """Format a number as currency.
+
+    Reads the job's ``currency`` descriptor from the template context (the
+    ASCII code, separators and symbol position, never the Unicode symbol: the
+    printers use CP437). A positional ``symbol`` is the fallback for old API
+    versions that send no descriptor; a descriptor, when present, wins.
+
+    The descriptor also wins over explicit filter arguments: with a descriptor,
+    ``|currency("X", 0)`` still prints the job's currency with its
+    ``minorUnits``. The built-in templates pass no arguments; an organization's
+    own template that does will print the job's currency instead.
+
+    Only template-level names are visible to the filter (job data and top-level
+    ``{% set %}``); a ``currency`` set inside for/with/macro parameters is not
+    seen. A malformed descriptor never raises: bad fields fall back to the
+    German defaults.
+    """
+    descriptor = ctx.get("currency")
+    if not isinstance(descriptor, Mapping):
+        return format_money(value, symbol=symbol or "EUR", decimals=decimals)
+    fmt = descriptor.get("format")
+    if not isinstance(fmt, Mapping):
+        fmt = {}
+    minor_units = descriptor.get("minorUnits")
+    decimal_sep = fmt.get("decimalSeparator")
+    group_sep = fmt.get("groupSeparator")
+    ascii_code = descriptor.get("ascii")
+    code = descriptor.get("code")
+    return format_money(
+        value,
+        symbol=(
+            ascii_code
+            if isinstance(ascii_code, str) and ascii_code
+            else code
+            if isinstance(code, str) and code
+            else symbol or "EUR"
+        ),
+        decimal_sep=decimal_sep if isinstance(decimal_sep, str) else ",",
+        group_sep=group_sep if isinstance(group_sep, str) else ".",
+        symbol_first=fmt.get("symbolFirst") is True,
+        decimals=minor_units if type(minor_units) is int and 0 <= minor_units <= 4 else decimals,
+    )
 
 
 class TemplateEngine:

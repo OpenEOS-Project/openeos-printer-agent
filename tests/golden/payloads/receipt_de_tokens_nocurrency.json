@@ -1,0 +1,55 @@
+{
+  "organization": {
+    "name": "Schuetzenverein Musterstadt e.V. Festzelt",
+    "address": "Hauptstrasse 12, 12345 Musterstadt",
+    "phone": "01234 56789"
+  },
+  "event_name": "Sommerfest 2026",
+  "order_number": "20260615-0042",
+  "created_at": "2026-06-15T14:30:00",
+  "table_number": "7",
+  "customer_name": "Familie Mueller",
+  "items": [
+    {
+      "quantity": 2,
+      "name": "Bratwurst im Broetchen",
+      "total": 7.0
+    },
+    {
+      "quantity": 1,
+      "name": "Cola 0.5l",
+      "total": 3.5
+    }
+  ],
+  "subtotal": 10.5,
+  "discount_amount": 0,
+  "pfand_total": 0,
+  "tip_amount": 0,
+  "total": 10.5,
+  "payment_method": "mixed",
+  "payment_label": "Wertmarken und Bar",
+  "paid_amount": 20.0,
+  "change": 9.5,
+  "tax_lines": [
+    {
+      "rate": 19,
+      "net": 8.82,
+      "tax": 1.68,
+      "gross": 10.5
+    }
+  ],
+  "tokens": [
+    {
+      "count": 2,
+      "name": "Getraenkemarke",
+      "unit_value": 3.5,
+      "amount": 7.0
+    },
+    {
+      "count": 1,
+      "name": "Essensmarke",
+      "unit_value": 5.0,
+      "amount": 5.0
+    }
+  ]
+}

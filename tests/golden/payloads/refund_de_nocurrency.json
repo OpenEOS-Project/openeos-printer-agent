@@ -1,0 +1,63 @@
+{
+  "organization": {
+    "name": "Schuetzenverein Musterstadt e.V. Festzelt",
+    "address": "Hauptstrasse 12, 12345 Musterstadt",
+    "phone": "01234 56789"
+  },
+  "refund_number": "ST-2026-0007",
+  "refund_kind": "cancellation",
+  "created_at": "2026-06-15T15:10:00",
+  "order_number": "20260615-0042",
+  "daily_number": 42,
+  "original_created_at": "2026-06-15T14:30:00",
+  "table_number": "7",
+  "items": [
+    {
+      "quantity": 1,
+      "name": "Festzeltgarnitur Miete inkl. Aufbau und Abbau durch den Verein",
+      "total": 1234.5
+    },
+    {
+      "quantity": 2,
+      "name": "Bratwurst im Broetchen",
+      "total": 7.0
+    }
+  ],
+  "pfand_amount": -4.0,
+  "tip_amount": -1.5,
+  "total": -1236.0,
+  "tax_lines": [
+    {
+      "rate": 19,
+      "net": -1030.25,
+      "tax": -195.75,
+      "gross": -1226.0
+    },
+    {
+      "rate": 7,
+      "net": -11.21,
+      "tax": -0.79,
+      "gross": -12.0
+    }
+  ],
+  "payment_method": "cash",
+  "payment_label": "Bar",
+  "refund_status": "manual",
+  "provider_reference": "TX-998877",
+  "reason": "Falsch bestellt, Gast hat die Garnitur nicht abgeholt",
+  "actor_name": "Max Mustermann",
+  "device_name": "Kasse 1",
+  "tse": {
+    "client_id": "KASSE-01",
+    "bon_number": "1042",
+    "serial_number": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90",
+    "transaction_number": 5821,
+    "signature_counter": 17342,
+    "start_time": "2026-06-15T12:29:58.000Z",
+    "finish_time": "2026-06-15T12:30:01.000Z",
+    "signature_algorithm": "ecdsa-plain-SHA256",
+    "log_time_format": "unixTime",
+    "signature": "MEUCIQDx7Yk3m0pQ9LrT2vWb8nHc4Fz1AaGd6sJuE5oXiK7yRwIgB2cVt9NqPl0MhUe3ZfDo8SjA4xKrW1yTn6bCvL5mQ7sE=",
+    "qr_code": "V0;KASSE-01;Kassenbeleg-V1;Beleg^42.50_0.00_0.00_0.00_0.00^42.50:Bar;5821;17342;unixTime;ecdsa-plain-SHA256"
+  }
+}

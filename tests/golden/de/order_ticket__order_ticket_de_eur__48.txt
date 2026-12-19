@@ -1,0 +1,21 @@
+<<CENTER>><<BIG>>BESTELLUNG<</BIG>><</CENTER>>
+================================================
+<<CENTER>><<BIG>>#42<</BIG>><</CENTER>>
+------------------------------------------------
+Tisch: 7
+Kunde: Familie Mueller
+Datum: 15.06.2026 14:30
+================================================
+2x  Bratwurst im Broetchen              7,00 EUR
+     mit Senf
+     ohne Zwiebeln
+     bitte gut durch
+1x  Festzeltgarnitur Miete inkl.    1.234,50 EUR
+    Aufbau und Abbau durch den
+    Verein
+================================================
+<<BOLD>>GESAMT:                             1.241,50 EUR<</BOLD>>
+------------------------------------------------
+Zahlungsart: Bar
+<<FEED:3>>
+<<CUT>>
